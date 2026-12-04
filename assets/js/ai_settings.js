@@ -55,7 +55,7 @@
       const data = await fetch(ENDPOINT).then((r) => r.json());
       if (!data.success) {
         // Saved key may be revoked or undecryptable: let the user replace or remove it.
-        statusEl.textContent = 'Your saved key could not be used.';
+        statusEl.textContent = 'Could not load your AI settings.';
         showMessage(data.message, true);
         removeBtn.style.display = '';
         return;
