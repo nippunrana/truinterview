@@ -22,7 +22,7 @@ function decryptAIKey($encoded) {
     $raw = base64_decode($encoded);
     $plain = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', aiKeyCipherKey(), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
     if ($plain === false) {
-        throw new Exception("Your saved Google AI Studio API key could not be decrypted. Please re-enter it in AI settings.");
+        throw new Exception("A saved Google AI Studio API key could not be decrypted. Its owner must re-enter it in Google AI settings.");
     }
     return $plain;
 }

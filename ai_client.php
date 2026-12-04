@@ -105,7 +105,7 @@ function callAIRaw($messages, $task, $options = []) {
             throw new Exception("AI API key is not configured ({$config['provider']['api_key_env']}).");
         }
     }
-    $keySource = $userCredentials ? 'your saved Google AI Studio key' : 'server key';
+    $keySource = $userCredentials ? 'user-saved Google AI Studio key' : 'server key';
 
     $model = $taskSettings['model'];
     unset($taskSettings['model']);
