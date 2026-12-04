@@ -1,33 +1,33 @@
 <?php
 // AI provider + per-task model registry. To change a task's model, edit here.
-// To switch provider in future: change base_url + api_key_env (any OpenAI-compatible API).
+// Uses Google AI Studio (Gemini API) OpenAI-compatible endpoint.
 return [
     'provider' => [
-        'base_url'    => 'https://api.fireworks.ai/inference/v1',
-        'api_key_env' => 'FIREWORKS_API_KEY',
+        'base_url'    => 'https://generativelanguage.googleapis.com/v1beta/openai',
+        'api_key_env' => 'GEMINI_API_KEY',
     ],
     'tasks' => [
         // Live interview room (latency-critical)
-        'interview_chat'        => ['model' => 'accounts/fireworks/models/deepseek-v4-flash'],
-        'interview_chat_vision' => ['model' => 'accounts/fireworks/models/minimax-m3'],
-        'intent_classification' => ['model' => 'accounts/fireworks/models/deepseek-v4-flash'],
+        'interview_chat'        => ['model' => 'gemini-3.5-flash-lite'],
+        'interview_chat_vision' => ['model' => 'gemini-3.5-flash-lite'],
+        'intent_classification' => ['model' => 'gemini-3.5-flash-lite'],
 
         // Background monitoring & grading
         // (max_tokens is generous where reasoning models spend completion tokens thinking
         //  before answering, or where outputs are long documents)
-        'proctor_vision'        => ['model' => 'accounts/fireworks/models/qwen3p7-plus', 'max_tokens' => 4096],
-        'evaluation'            => ['model' => 'accounts/fireworks/models/glm-5p2', 'max_tokens' => 8192],
-        'evaluation_vision'     => ['model' => 'accounts/fireworks/models/qwen3p7-plus', 'max_tokens' => 4096],
+        'proctor_vision'        => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 4096],
+        'evaluation'            => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 8192],
+        'evaluation_vision'     => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 4096],
 
         // Preparation & taxonomy (reasoning-critical)
-        'question_generation'   => ['model' => 'accounts/fireworks/models/deepseek-v4-pro', 'temperature' => 0.7, 'max_tokens' => 8192],
-        'taxonomy_match'        => ['model' => 'accounts/fireworks/models/deepseek-v4-pro'],
+        'question_generation'   => ['model' => 'gemini-3.5-flash-lite', 'temperature' => 0.7, 'max_tokens' => 8192],
+        'taxonomy_match'        => ['model' => 'gemini-3.5-flash-lite'],
 
         // Resume pipeline
-        'pdf_extract'           => ['model' => 'accounts/fireworks/models/qwen3p7-plus', 'max_tokens' => 8192],
-        'resume_qa'             => ['model' => 'accounts/fireworks/models/qwen3p7-plus', 'max_tokens' => 4096],
-        'resume_fix'            => ['model' => 'accounts/fireworks/models/kimi-k2p7-code', 'max_tokens' => 8192],
-        'optimizer_analysis'    => ['model' => 'accounts/fireworks/models/deepseek-v4-pro', 'max_tokens' => 4096],
-        'resume_rewrite'        => ['model' => 'accounts/fireworks/models/glm-5p2', 'max_tokens' => 8192],
+        'pdf_extract'           => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 8192],
+        'resume_qa'             => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 4096],
+        'resume_fix'            => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 8192],
+        'optimizer_analysis'    => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 4096],
+        'resume_rewrite'        => ['model' => 'gemini-3.5-flash-lite', 'max_tokens' => 8192],
     ],
 ];

@@ -51,7 +51,7 @@ TruInterview evaluates and grades candidates across core competencies (Communica
 *   **Database**: PostgreSQL 12+ (stores session state machine variables, conversation transcripts, candidate responses, users, companies, link details, categories, and candidate profiles).
 *   **AI Models & Engines**:
     *   **Provider-Agnostic AI Client System**: Dynamically routes dialogue, vision parsing (screen context/proctoring), resume optimization tasks (Reality Check, Gap Analysis, date parsing, rewrites), and grading evaluation tasks.
-        *   **Fireworks AI (Default Provider)**: Employs standard model mappings (e.g., `deepseek-v4-flash` / `deepseek-v4-pro`, `glm-5p2`, `qwen3p7-plus`, `kimi-k2p7-code`) configured via a centralized task registry.
+        *   **Google AI Studio / Gemini API (Default Provider)**: Uses `gemini-3.5-flash-lite` via Google AI Studio's OpenAI-compatible endpoint, configured in `config/models.php`.
         *   **OpenAI-Compatible standard**: Connects to any compatible `/chat/completions` endpoint, supporting customizable parameters and task overrides.
     *   **TruGen.ai**: Facilitates real-time low-latency video/audio interview streams, audio transcription hook triggers, and TTS (Text-to-Speech) conversational injections. Supports custom TruGen agent setups.
 
@@ -68,7 +68,7 @@ sequenceDiagram
     actor Recruiter as Recruiter (Dashboard)
     participant Server as Backend API (PHP)
     participant DB as PostgreSQL DB
-    participant AI as AI Client / Provider (Fireworks)
+    participant AI as AI Client / Provider (Google AI Studio)
     participant TruGen as TruGen AI Agent
 
     Recruiter->>Server: Creates Invite Link (code, job role, description, counts)
@@ -133,7 +133,7 @@ sequenceDiagram
 
 All AI interactions in the application are unified through two files, allowing flexible model and provider swaps without changing business logic:
 
-*   **`config/models.php`**: The single source of truth for the AI provider and model task mappings. By default, it configures Fireworks AI as the provider, pointing to a standard OpenAI-compatible base URL. It maps tasks (e.g. `interview_chat`, `evaluation`, `proctor_vision`, `pdf_extract`) to specific models and default parameters.
+*   **`config/models.php`**: The single source of truth for the AI provider and model task mappings. By default, it configures Google AI Studio (Gemini API) as the provider, pointing to its OpenAI-compatible base URL. It maps tasks (e.g. `interview_chat`, `evaluation`, `proctor_vision`, `pdf_extract`) to specific models and default parameters.
 *   **`ai_client.php`**: The HTTP client wrapper that handles the actual request/response lifecycle. Exposes:
     *   `callAI($messages, $task, $options)`: Returns cleaned text replies (strips thinking tags like `<think>`).
     *   `callAIRaw($messages, $task, $options)`: Returns complete API response structure (essential for tool/function calling).
@@ -331,7 +331,7 @@ DB_USER=truinterview_usr_1
 DB_PASSWORD=your_postgres_password
 
 # API Credentials
-FIREWORKS_API_KEY=your_fireworks_api_key
+GEMINI_API_KEY=your_gemini_api_key
 TRUGEN_API_KEY=your_trugen_api_key
 TRUGEN_AGENT_ID=your_trugen_agent_id
 GOOGLE_CLIENT_ID=your_google_client_id.apps.googleusercontent.com
