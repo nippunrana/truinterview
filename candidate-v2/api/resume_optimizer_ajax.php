@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../ai_service.php';
 
 requireAuth(['candidate']);
 $user = getCurrentUser();
+aiSetKeyOwner($user['id']);
 $db = getDB();
 
 $stmt = $db->prepare("SELECT * FROM users WHERE id = :id");

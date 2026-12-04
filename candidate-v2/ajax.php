@@ -8,6 +8,7 @@ require_once __DIR__ . '/../optimizer_service.php';
 // Enforce Candidate role
 requireAuth(['candidate']);
 $user = getCurrentUser();
+aiSetKeyOwner($user['id']);
 
 header('Content-Type: application/json');
 

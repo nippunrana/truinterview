@@ -88,7 +88,7 @@ function initSchema() {
     $db->exec("ALTER TABLE users ALTER COLUMN resume_path TYPE TEXT");
     $db->exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_password BOOLEAN NOT NULL DEFAULT TRUE");
 
-    // Per-task AI models now live in config/models.php; custom AI keys are no longer supported
+    // Legacy per-user AI columns; per-user keys/models now live in user_ai_settings (ai_user_settings.php)
     $db->exec("ALTER TABLE users DROP COLUMN IF EXISTS custom_gemini_api_key");
     $db->exec("ALTER TABLE users DROP COLUMN IF EXISTS gemini_key_scope");
     $db->exec("ALTER TABLE users DROP COLUMN IF EXISTS model_chat_task");
@@ -96,6 +96,14 @@ function initSchema() {
     $db->exec("ALTER TABLE users DROP COLUMN IF EXISTS model_eval_task");
     $db->exec("ALTER TABLE users DROP COLUMN IF EXISTS model_optimizer_task");
 
+    // Per-user Google AI Studio key (encrypted) + per-group model overrides
+    $db->exec("CREATE TABLE IF NOT EXISTS user_ai_settings (
+        user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        api_key_encrypted TEXT NOT NULL,
+        api_key_last4 VARCHAR(4) NOT NULL,
+        models JSONB NOT NULL DEFAULT '{}'::jsonb,
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    )");
 
     // Create companies table
     $db->exec("CREATE TABLE IF NOT EXISTS companies (

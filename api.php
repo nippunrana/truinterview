@@ -207,6 +207,7 @@ try {
         if (!$session) {
             throw new Exception("Session not found");
         }
+        aiSetKeyOwner(getAIKeyOwnerForSession($session));
         
         $db = getDB();
         if ($session['current_status'] !== 'COMPLETED') {
@@ -477,6 +478,7 @@ try {
         if (!$session) {
             throw new Exception("Session not found");
         }
+        aiSetKeyOwner(getAIKeyOwnerForSession($session));
         
         $status = $session['current_status'];
         $pref = $session['mcq_preference'];
@@ -742,6 +744,7 @@ try {
         if (!$session) {
             throw new Exception("Session not found");
         }
+        aiSetKeyOwner(getAIKeyOwnerForSession($session));
         
         $alertType = $input['alert_type'] ?? '';
         $severity = $input['severity'] ?? 'warning';

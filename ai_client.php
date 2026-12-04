@@ -1,6 +1,61 @@
 <?php
 // ai_client.php - Provider-agnostic AI client (OpenAI-compatible chat completions).
 // Provider endpoint and per-task models are defined in config/models.php.
+require_once __DIR__ . '/ai_user_settings.php';
+
+/**
+ * Set or get whose saved API key (and model overrides) AI calls in this request use.
+ * No owner, or an owner without a saved key, means the server key + default models.
+ */
+function aiKeyOwnerState($newOwnerId = null, $set = false) {
+    static $ownerId = null, $loaded = false, $credentials = null;
+    if ($set && $newOwnerId !== $ownerId) {
+        $ownerId = $newOwnerId;
+        $loaded = false;
+    }
+    if (!$set && !$loaded) {
+        $credentials = $ownerId ? getUserAICredentials($ownerId) : null;
+        $loaded = true;
+    }
+    return $credentials;
+}
+
+function aiSetKeyOwner($userId) {
+    aiKeyOwnerState($userId, true);
+}
+
+/**
+ * List chat-capable models available to an API key (live from Google). Also serves as key validation.
+ * Returns [['id' => 'gemini-...', 'name' => 'Display Name'], ...].
+ */
+function listAIModels($apiKey) {
+    $url = aiConfig()['provider']['models_url'] . '?pageSize=1000';
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['x-goog-api-key: ' . $apiKey]);
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $data = json_decode((string) $response, true);
+    if ($httpCode !== 200 || !isset($data['models'])) {
+        $reason = $data['error']['message'] ?? "HTTP {$httpCode}";
+        throw new Exception("Google rejected this API key: {$reason}");
+    }
+
+    $models = [];
+    foreach ($data['models'] as $m) {
+        $id = preg_replace('#^models/#', '', $m['name']);
+        // Only text-generation models usable via chat completions (skip embedding/TTS/image/audio models)
+        if (!in_array('generateContent', $m['supportedGenerationMethods'] ?? []) || preg_match('/tts|image|audio/i', $id)) {
+            continue;
+        }
+        $models[] = ['id' => $id, 'name' => $m['displayName'] ?? $id];
+    }
+    usort($models, fn($a, $b) => strcmp($a['id'], $b['id']));
+    return $models;
+}
 
 /**
  * Load and cache the AI provider/task configuration.
@@ -31,14 +86,26 @@ function aiModelForTask($task) {
 function callAIRaw($messages, $task, $options = []) {
     $config = aiConfig();
     $taskSettings = aiModelForTask($task);
+    $group = $taskSettings['group'] ?? null;
+    unset($taskSettings['group']);
 
-    $apiKey = getenv($config['provider']['api_key_env']);
-    if (!$apiKey) {
-        $apiKey = $_ENV[$config['provider']['api_key_env']] ?? '';
+    // A user's own key never silently falls back to the server key if it fails.
+    $userCredentials = aiKeyOwnerState();
+    if ($userCredentials) {
+        $apiKey = $userCredentials['api_key'];
+        if ($group && !empty($userCredentials['models'][$group])) {
+            $taskSettings['model'] = $userCredentials['models'][$group];
+        }
+    } else {
+        $apiKey = getenv($config['provider']['api_key_env']);
+        if (!$apiKey) {
+            $apiKey = $_ENV[$config['provider']['api_key_env']] ?? '';
+        }
+        if (empty($apiKey)) {
+            throw new Exception("AI API key is not configured ({$config['provider']['api_key_env']}).");
+        }
     }
-    if (empty($apiKey)) {
-        throw new Exception("AI API key is not configured ({$config['provider']['api_key_env']}).");
-    }
+    $keySource = $userCredentials ? 'your saved Google AI Studio key' : 'server key';
 
     $model = $taskSettings['model'];
     unset($taskSettings['model']);
@@ -71,7 +138,7 @@ function callAIRaw($messages, $task, $options = []) {
         }
 
         if ($httpCode !== 200) {
-            throw new Exception("AI API returned HTTP code {$httpCode}: " . $response);
+            throw new Exception("AI API returned HTTP code {$httpCode} (model {$model}, {$keySource}): " . $response);
         }
 
         $data = json_decode($response, true);

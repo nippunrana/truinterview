@@ -46,6 +46,7 @@ try {
         if (!$link) {
             throw new Exception("Active public assessment link not found.");
         }
+        aiSetKeyOwner($link['created_by'] ?? null);
         $targetLevel = max(1, (int)($link['min_level'] ?? 0));
         $jobRole = $link['job_role'];
         $jobDescription = $link['job_description'] ?? '';
@@ -61,6 +62,7 @@ try {
             $numMCQ = 4;
         }
     } else {
+        aiSetKeyOwner($currentUser['id']);
         // 1. Fetch Candidate Profile
         $stmt = $db->prepare("SELECT role_title, level, resume_data FROM candidate_profiles WHERE id = :profile_id AND user_id = :user_id");
         $stmt->execute(['profile_id' => $profileId, 'user_id' => $currentUser['id']]);
