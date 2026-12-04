@@ -207,14 +207,15 @@ function pdfToContentParts($filePath, $maxPages = 6) {
  * $audioFilePath is the path to the recorded audio file on disk.
  */
 function transcribeAudio($audioFilePath, $mimeType = 'audio/webm') {
-    // Local Whisper service endpoint
-    $url = 'http://127.0.0.1:8090/transcribe';
+    // Local Whisper service endpoint (unified Docker speech-service)
+    $url = getenv('STT_SERVICE_URL') ?: 'http://127.0.0.1:8000/transcribe';
 
     // Create CURLFile
     $cfile = new CURLFile($audioFilePath, $mimeType, basename($audioFilePath));
 
     $fields = [
-        'file' => $cfile
+        'file' => $cfile,
+        'language' => getenv('STT_DEFAULT_LANGUAGE') ?: 'en'
     ];
 
     $ch = curl_init($url);

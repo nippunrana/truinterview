@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.humanlayer.dev)",
+      "Bash(php /tmp/claude-0/-var-www-truinterview-in-wp-content-themes-truinterview-app/4d2a4769-2279-4aa1-bd34-37668be957e5/scratchpad/probe_fireworks.php)",
+      "WebFetch(domain:docs.trugen.ai)"
+    ]
+  }
+}
